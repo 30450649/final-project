@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seventeen Goals · SDG Explorer</title>
+<meta name="claude:search" content="SDG Explorer is an interactive website about the United Nations Sustainable Development Goals. Visitors browse all 17 goals by category, read everyday action tips, take a five-question quiz and build a personal pledge. It uses a colorful card layout with the official SDG colors, similar to a UN educational microsite.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fbfaf6;--fg:#1c2530;--muted:#5d6b7a;--card:#fff;--line:#e3e0d6;--accent:#0a7fb5;--hero:#e8f3ef;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--fg:#eaf0f5;--muted:#9fb0c0;--card:#17212c;--line:#2a3846;--accent:#4cc3f0;--hero:#12262a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1720;--fg:#eaf0f5;--muted:#9fb0c0;--card:#17212c;--line:#2a3846;--accent:#4cc3f0;--hero:#12262a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*:before,*:after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 "Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3{font-family:Georgia,"Times New Roman",serif;line-height:1.2;margin:0 0 .5em}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{max-width:1000px;margin:auto;display:flex;align-items:center;gap:.25rem;padding:.6rem 1rem;flex-wrap:wrap}
+.logo{font-family:Georgia,serif;font-weight:700;margin-right:auto}
+nav a{color:var(--fg);text-decoration:none;padding:.35rem .8rem;border-radius:99px;font-size:.95rem}
+nav a.on{background:var(--accent);color:#fff}
+main{max-width:1000px;margin:auto;padding:1.5rem 1rem 3rem}
+.page{display:none}.page.show{display:block}
+.hero{background:var(--hero);border-radius:20px;padding:2.5rem 1.5rem;text-align:center}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem)}
+.hero p{max-width:620px;margin:0 auto 1.2rem;color:var(--muted)}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:99px;padding:.65rem 1.4rem;font:inherit;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1rem;margin:1.5rem 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;text-align:center}
+.stat b{display:block;font:700 2rem Georgia,serif;color:var(--accent)}
+.stat span{color:var(--muted);font-size:.9rem}
+.fives{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1rem}
+.fives div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem}
+.fives h3{font-size:1.1rem;margin-bottom:.2rem}
+.fives p{margin:0;color:var(--muted);font-size:.9rem}
+.bar{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:.35rem .9rem;border-radius:99px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip.on{background:var(--fg);color:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:1rem;cursor:pointer;text-align:left;font:inherit;color:var(--fg);transition:transform .15s}
+.card:hover{transform:translateY(-3px)}
+.num{display:inline-flex;width:2.4rem;height:2.4rem;border-radius:10px;align-items:center;justify-content:center;font:700 1.1rem Georgia,serif;color:#fff;margin-bottom:.5rem}
+.card h3{font-size:1.05rem;margin:0 0 .2rem}
+.card small{color:var(--muted)}
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:1rem;z-index:20}
+.veil.show{display:flex}
+.modal{background:var(--card);border-radius:18px;max-width:480px;width:100%;padding:1.5rem;border-top:8px solid var(--c)}
+.modal ul{padding-left:1.1rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.4rem}
+.opt{display:block;width:100%;text-align:left;margin:.5rem 0;padding:.7rem 1rem;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font:inherit;cursor:pointer}
+.opt.ok{background:#2e8b57;color:#fff;border-color:#2e8b57}.opt.no{background:#b5483a;color:#fff;border-color:#b5483a}
+.prog{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:1rem 0}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4c9f38,#26bde2);transition:width .4s}
+.pick{display:flex;flex-wrap:wrap;gap:.5rem}
+.pick .chip.on{background:var(--c);color:#fff;border-color:var(--c)}
+footer{text-align:center;color:var(--muted);font-size:.85rem;padding:1.5rem 1rem calc(1.5rem + env(safe-area-inset-bottom,0px))}
+</style>
+</head>
+<body>
+<header><nav>
+<span class="logo">🌍 SDG Explorer</span>
+<a href="#home">Home</a><a href="#goals">Goals</a><a href="#quiz">Quiz</a><a href="#pledge">Pledge</a><a href="#about">About</a>
+</nav></header>
+<main>
+<section class="page" id="p-home">
+ <div class="hero">
+  <h1>One world. Seventeen goals.<br>Every action counts.</h1>
+  <p>In 2015, all UN member states agreed on the Sustainable Development Goals: a shared plan for ending poverty, protecting the planet and building peaceful, fair societies by 2030.</p>
+  <a class="btn" href="#goals">Explore the goals</a> <a class="btn alt" href="#pledge">Make a pledge</a>
+ </div>
+ <div class="stats">
+  <div class="stat"><b>17</b><span>Global Goals</span></div>
+  <div class="stat"><b>169</b><span>Targets</span></div>
+  <div class="stat"><b>193</b><span>Countries adopted</span></div>
+  <div class="stat"><b id="yrs">–</b><span>Years until 2030</span></div>
+ </div>
+ <h2>The goals in five groups</h2>
+ <div class="fives">
+  <div><h3>👥 People</h3><p>End poverty and hunger, and ensure health, education and equality.</p></div>
+  <div><h3>🌱 Planet</h3><p>Protect water, climate, oceans and land for future generations.</p></div>
+  <div><h3>💡 Prosperity</h3><p>Clean energy, decent jobs, innovation and thriving cities.</p></div>
+  <div><h3>🕊️ Peace</h3><p>Build just, peaceful and inclusive societies.</p></div>
+  <div><h3>🤝 Partnership</h3><p>Work together across governments, business and communities.</p></div>
+ </div>
+</section>
+
+<section class="page" id="p-goals">
+ <h1>The 17 Goals</h1>
+ <p>Filter by group, then tap a card for what it means and what you can do.</p>
+ <div class="bar" id="filters"></div>
+ <div class="grid" id="grid"></div>
+</section>
+
+<section class="page" id="p-quiz">
+ <h1>SDG Quiz</h1>
+ <div class="prog"><i id="qprog"></i></div>
+ <div class="q" id="qbox"></div>
+</section>
+
+<section class="page" id="p-pledge">
+ <h1>My Pledge</h1>
+ <p>Choose the goals you want to support. Your picks are saved in this browser.</p>
+ <div class="pick" id="pick"></div>
+ <h2 style="margin-top:1.5rem">Your progress</h2>
+ <div class="prog"><i id="pprog"></i></div>
+ <p id="pmsg" style="font-size:1.1rem"></p>
+ <button class="btn alt" id="preset">Clear pledge</button>
+</section>
+
+<section class="page" id="p-about">
+ <h1>About this project</h1>
+ <p>SDG Explorer is a final project for a Web Programming course. It uses only HTML, CSS and vanilla JavaScript, with no frameworks, so the whole site runs in one file.</p>
+ <h3>Features</h3>
+ <ul><li>Five linked pages with hash-based navigation</li><li>Filterable goal cards with pop-up detail windows</li><li>Interactive quiz with instant feedback and scoring</li><li>Pledge builder with a progress bar saved in the browser</li><li>Responsive layout with automatic light and dark themes</li></ul>
+ <p style="color:var(--muted)">Goal names follow the United Nations Sustainable Development Goals. Learn more at sdgs.un.org.</p>
+</section>
+</main>
+<div class="veil" id="veil"><div class="modal" id="modal"></div></div>
+<footer>Built for the Web Programming final project · Data: United Nations SDGs</footer>
+
+<script>
+var G=[
+[1,"No Poverty","People","#E5243B","End poverty in all its forms everywhere.",["Donate to or volunteer with local charities","Buy from fair-wage businesses"]],
+[2,"Zero Hunger","People","#DDA63A","End hunger and promote sustainable agriculture.",["Plan meals to cut food waste","Support local farmers’ markets"]],
+[3,"Good Health and Well-being","People","#4C9F38","Healthy lives and well-being for all ages.",["Stay active and keep up with check-ups","Look after your mental health and check in on friends"]],
+[4,"Quality Education","People","#C5192D","Inclusive, equitable and lifelong learning.",["Share your skills by tutoring or mentoring","Donate books or school supplies"]],
+[5,"Gender Equality","People","#FF3A21","Equal rights and opportunities for women and girls.",["Challenge stereotypes when you hear them","Support equal pay and fair hiring"]],
+[6,"Clean Water and Sanitation","Planet","#26BDE2","Safe water and sanitation for everyone.",["Turn off the tap while brushing","Fix leaks and avoid pouring chemicals down drains"]],
+[7,"Affordable and Clean Energy","Prosperity","#FCC30B","Reliable, sustainable, modern energy for all.",["Switch to LED bulbs","Unplug devices you are not using"]],
+[8,"Decent Work and Economic Growth","Prosperity","#A21942","Productive employment and decent work for all.",["Choose employers and brands with fair labor practices","Support small local businesses"]],
+[9,"Industry, Innovation and Infrastructure","Prosperity","#FD6925","Resilient infrastructure and inclusive innovation.",["Learn to code and share open-source tools","Back community makerspaces"]],
+[10,"Reduced Inequalities","Prosperity","#DD1367","Reduce inequality within and among countries.",["Make spaces welcoming for newcomers","Speak up against discrimination"]],
+[11,"Sustainable Cities and Communities","Prosperity","#FD9D24","Safe, inclusive, resilient and sustainable cities.",["Take public transport, walk or cycle","Join a neighborhood clean-up"]],
+[12,"Responsible Consumption and Production","Planet","#BF8B2E","Sustainable consumption and production patterns.",["Carry a reusable bottle and bag","Repair and reuse before buying new"]],
+[13,"Climate Action","Planet","#3F7E44","Take urgent action against climate change.",["Cut energy use and favor low-carbon travel","Talk about climate solutions with friends"]],
+[14,"Life Below Water","Planet","#0A97D9","Conserve and sustainably use oceans and seas.",["Avoid single-use plastics","Choose sustainably sourced seafood"]],
+[15,"Life on Land","Planet","#56C02B","Protect forests, land and biodiversity.",["Plant native trees or plants","Respect trails and wildlife habitats"]],
+[16,"Peace, Justice and Strong Institutions","Peace","#00689D","Peaceful, inclusive societies with access to justice.",["Stay informed and take part in civic life","Stand against bullying and misinformation"]],
+[17,"Partnerships for the Goals","Partnership","#19486A","Strengthen global partnership for sustainable development.",["Join or start a community project","Share what you learn about the SDGs"]]
+];
+var DARK={2:1,7:1,11:1,12:1,15:1};
+function $(i){return document.getElementById(i)}
+function numB(g){return '<span class="num" style="background:'+g[3]+';color:'+(DARK[g[0]]?'#1c2530':'#fff')+'">'+g[0]+'</span>'}
+
+/* routing */
+var pages=["home","goals","quiz","pledge","about"];
+function route(){
+ var h=(location.hash||"#home").slice(1);if(pages.indexOf(h)<0)h="home";
+ pages.forEach(function(p){$("p-"+p).classList.toggle("show",p===h)});
+ document.querySelectorAll("nav a").forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+h)});
+ window.scrollTo(0,0);
+}
+window.addEventListener("hashchange",route);
+
+/* home counter */
+var yrs=Math.max(0,(new Date(2030,0,1)-new Date())/31557600000);$("yrs").textContent=yrs.toFixed(1);
+
+/* goals */
+var cats=["All","People","Planet","Prosperity","Peace","Partnership"],cur="All";
+function drawFilters(){
+ $("filters").innerHTML=cats.map(function(c){return '<button class="chip'+(c===cur?' on':'')+'" data-c="'+c+'">'+c+'</button>'}).join("");
+ $("grid").innerHTML=G.filter(function(g){return cur==="All"||g[2]===cur}).map(function(g){
+  return '<button class="card" data-id="'+g[0]+'">'+numB(g)+'<h3>'+g[1]+'</h3><small>'+g[2]+'</small></button>'}).join("");
+}
+$("filters").addEventListener("click",function(e){if(e.target.dataset.c){cur=e.target.dataset.c;drawFilters()}});
+$("grid").addEventListener("click",function(e){var b=e.target.closest(".card");if(!b)return;
+ var g=G[b.dataset.id-1];$("modal").style.setProperty("--c",g[3]);
+ $("modal").innerHTML=numB(g)+'<h2>'+g[1]+'</h2><p>'+g[4]+'</p><h3>What you can do</h3><ul><li>'+g[5].join('</li><li>')+'</li></ul><button class="btn" id="close">Close</button>';
+ $("veil").classList.add("show")});
+$("veil").addEventListener("click",function(e){if(e.target.id==="veil"||e.target.id==="close")$("veil").classList.remove("show")});
+drawFilters();
+
+/* quiz */
+var Q=[
+{q:"How many Sustainable Development Goals are there?",o:["15","17","20"],a:1,x:"There are 17 goals with 169 targets."},
+{q:"By which year should the SDGs be achieved?",o:["2030","2040","2050"],a:0,x:"The 2030 Agenda sets 2030 as the deadline."},
+{q:"Which goal is Climate Action?",o:["Goal 7","Goal 13","Goal 14"],a:1,x:"Goal 13 calls for urgent action on climate change."},
+{q:"Goal 6 is about…",o:["Clean water and sanitation","Zero hunger","Quality education"],a:0,x:"Goal 6 aims for safe water and sanitation for all."},
+{q:"Which goal protects oceans and seas?",o:["Goal 12","Goal 14","Goal 15"],a:1,x:"Goal 14, Life Below Water, covers marine conservation."}
+],qi=0,sc=0,lock=false;
+function drawQ(){
+ var b=$("qbox");$("qprog").style.width=(qi/Q.length*100)+"%";
+ if(qi>=Q.length){
+  b.innerHTML='<h2>You scored '+sc+' / '+Q.length+'</h2><p>'+(sc>=4?"Excellent! You really know the Global Goals.":sc>=2?"Nice work! Explore the goals page to learn more.":"A good start. Browse the goals and try again!")+'</p><button class="btn" id="again">Try again</button>';return}
+ var q=Q[qi];lock=false;
+ b.innerHTML='<small>Question '+(qi+1)+' of '+Q.length+'</small><h2>'+q.q+'</h2>'+q.o.map(function(t,i){return '<button class="opt" data-i="'+i+'">'+t+'</button>'}).join("")+'<p id="fb"></p>';
+}
+$("qbox").addEventListener("click",function(e){
+ if(e.target.id==="again"){qi=0;sc=0;drawQ();return}
+ if(e.target.id==="next"){qi++;drawQ();return}
+ var o=e.target.closest(".opt");if(!o||lock)return;lock=true;
+ var q=Q[qi],i=+o.dataset.i;
+ document.querySelectorAll(".opt")[q.a].classList.add("ok");
+ if(i===q.a)sc++;else o.classList.add("no");
+ $("fb").innerHTML=(i===q.a?"✅ Correct! ":"❌ Not quite. ")+q.x+'<br><br><button class="btn" id="next">'+(qi===Q.length-1?"See score":"Next")+'</button>';
+});
+drawQ();
+
+/* pledge */
+var pl=[];
+try{pl=JSON.parse(localStorage.getItem("sdgPledge")||"[]")}catch(e){pl=[]}
+function drawP(){
+ $("pick").innerHTML=G.map(function(g){return '<button class="chip'+(pl.indexOf(g[0])>=0?' on':'')+'" style="--c:'+g[3]+'" data-id="'+g[0]+'">'+g[0]+'. '+g[1]+'</button>'}).join("");
+ $("pprog").style.width=(pl.length/17*100)+"%";
+ $("pmsg").textContent=pl.length?"You are supporting "+pl.length+" of 17 goals. Pick one small action from each this week!":"No goals chosen yet. Tap a goal to begin.";
+}
+function saveP(){try{localStorage.setItem("sdgPledge",JSON.stringify(pl))}catch(e){}}
+$("pick").addEventListener("click",function(e){var id=+e.target.dataset.id;if(!id)return;
+ var k=pl.indexOf(id);if(k<0)pl.push(id);else pl.splice(k,1);saveP();drawP()});
+$("preset").addEventListener("click",function(){pl=[];saveP();drawP()});
+drawP();route();
+</script>
+</body>
+</html>
